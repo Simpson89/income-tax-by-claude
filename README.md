@@ -1,3 +1,5 @@
+**[앱 열기](https://claude.ai/artifact/DGshNykpaMLiqTg3Yfydh1)**
+
 # 종합소득세 계산기
 
 2026년 귀속(2027년 5월 신고) 종합소득세를 어림해 보는 웹앱입니다. 설치나 빌드가 필요 없고, `index.html`을 브라우저로 열면 됩니다.
