@@ -1,4 +1,4 @@
-**[앱 열기](https://claude.ai/artifact/DGshNykpaMLiqTg3Yfydh1)**
+**[앱 열기](https://simpson89.github.io/income-tax-by-claude/)**
 
 # 종합소득세 계산기
 
