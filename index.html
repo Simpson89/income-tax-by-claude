@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>종합소득세 계산기</title>
-<meta name="claude:search" content="2026년 귀속 한국 종합소득세 계산기. 근로·사업·금융·연금·기타소득과 공제를 입력하면 추가로 낼 세금이나 돌려받을 세금을 바로 계산해 보여 준다. 하늘색 바탕에 세율 구간이 계단 그림으로 채워지고, 아래에 입력 칸과 계산 과정이 나온다. 종소세 계산기, 5월 신고, N잡러·프리랜서 세금 계산.">
+<meta name="claude:search" content="2026년 귀속 한국 종합소득세 계산기. 근로·금융·연금·기타소득과 공제를 입력하면 추가로 낼 세금이나 돌려받을 세금을 바로 계산해 보여 준다. 하늘색 바탕에 세율 구간이 계단 그림으로 채워지고, 아래에 입력 칸과 계산 과정이 나온다. 종소세 계산기, 5월 신고, 직장인 추가 소득 세금 계산.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;700&family=Outfit:wght@500;600&display=swap">
 <style>
 :root{color-scheme:light dark;--band:light-dark(#4fb3e8,#12354f);--bandink:light-dark(#10223a,#eaf5fc);--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e6eef6);--sub:light-dark(#4a5b70,#a3b4c6);--line:light-dark(#d5dee7,#26394e);--field:light-dark(#f1f6fa,#13243a);--hot:#ff7a1a;--hotink:light-dark(#b04a00,#ffa261);--reach:light-dark(#fff,#4fb3e8)}
@@ -51,7 +51,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 <style>
 .presets{display:flex;flex-wrap:wrap;gap:8px;padding:16px 0 4px;align-items:center}
 .presets p{flex-basis:100%;font-size:14px;color:var(--sub)}
-.btn{min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:8px;background:none;font-weight:600;font-size:15px}.btn:hover{border-color:var(--ink)}
+.btn{min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:8px;background:none;font-weight:600;font-size:15px}.btn:hover{border-color:var(--ink)}.btn.solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .main{display:grid;gap:8px 56px;padding-bottom:40px}
 details.sec{border-top:2px solid var(--ink)}
 details.sec summary{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:58px;cursor:pointer;list-style:none}
@@ -68,7 +68,6 @@ details.sec summary h3{flex:1}
 .f select{margin-top:5px}
 .f p{font-size:14px;line-height:1.5;color:var(--sub);margin-top:5px}.f p.read{color:var(--ink);text-align:right;margin-top:3px}.f p.read:empty{display:none}
 .f.check label{display:flex;gap:10px;align-items:center;min-height:48px}.f.check input{width:22px;height:22px;accent-color:var(--hot);flex:none}
-.f .btn{margin-top:6px}
 @media(min-width:980px){.main{grid-template-columns:1.1fr 1fr;align-items:start}.side{position:sticky;top:0;max-height:100vh;overflow-y:auto;padding-bottom:24px}}
 </style>
 <div class="wrap">
@@ -105,8 +104,9 @@ ul.notes{list-style:none;display:grid;gap:8px;margin-top:8px;font-size:15px}
 <footer class="foot"><div class="wrap">
   <h2>이 계산기가 다루지 않는 것</h2>
   <ul>
+    <li>사업소득(3.3% 떼는 프리랜서 수입 포함)</li>
     <li>가산세, 최저한세, 중소기업 취업자 감면, 전자신고 세액공제</li>
-    <li>주택임대소득 분리과세, 고배당기업 배당 분리과세, 부동산임대업 결손금의 공제 제한</li>
+    <li>주택임대소득 분리과세, 고배당기업 배당 분리과세</li>
     <li>기부금의 소득별 한도, 의료비 중 난임·미숙아 우대 공제율, 이월공제</li>
   </ul>
   <p>참고용 추정치라 실제 신고액과 다를 수 있어요. 신고 전에 <a href="https://www.hometax.go.kr">홈택스</a>나 세무사에게 확인하세요. 세법 수치는 2026년 12월 기준입니다.</p>

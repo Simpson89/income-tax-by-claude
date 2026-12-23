@@ -21,15 +21,6 @@
       w('wageWithheld', '연말정산 결정세액', '영수증의 결정세액 중 소득세. 지방소득세는 자동으로 더해요'),
       w('stockComp', '회사가 정산하지 않은 주식보상', '외국 본사가 준 RSU처럼 연말정산에 안 들어간 금액. 이미 총급여에 있으면 비워 두세요'),
     ] },
-    { id: 'biz', title: '사업소득', open: true, sum: (s) => read(s.bizRevenue), fields: [
-      w('bizRevenue', '1년 매출', '프리랜서는 3.3% 떼기 전 금액'),
-      { k: 'bizMode', label: '경비 계산 방법', type: 'select', opts: [['cost', '실제 쓴 경비(장부)'], ['rate', '단순경비율']], hint: '단순경비율은 대상자만 쓸 수 있어요. 홈택스 신고 안내문에서 확인' },
-      w('bizCost', '필요경비', '매입원가, 수수료, 배송비, 광고비 등', { show: (s) => s.bizMode === 'cost' }),
-      { k: 'bizRate', label: '단순경비율', type: 'pct', hint: '홈택스에서 업종코드로 조회한 기본율', show: (s) => s.bizMode === 'rate' },
-      { k: 'bizRateOver', label: '4천만원 초과분 경비율', type: 'pct', hint: '프리랜서(인적용역) 업종만. 없으면 비워 두세요', show: (s) => s.bizMode === 'rate' && s.bizRevenue > R.simpleExpenseSplit },
-      w('bizWithheld', '미리 뗀 소득세', '3.3% 중 소득세 3%', { fill: ['매출의 3%로 채우기', (s) => Math.floor(s.bizRevenue * 0.03)] }),
-      { k: 'doubleEntry', label: '간편장부 대상인데 복식부기로 신고', type: 'check', hint: '기장세액공제 20%, 최대 100만원', show: (s) => s.bizMode === 'cost' },
-    ] },
     { id: 'fin', title: '이자·배당', sum: (s) => read(s.interest + s.dividendKr + s.dividendEtc + s.dividendDirect), fields: [
       w('interest', '이자', '세금 떼기 전 금액. 비과세·분리과세 상품은 빼세요'),
       w('dividendKr', '국내 주식 배당', '고배당기업 분리과세를 신청할 배당은 빼세요'),
@@ -54,7 +45,7 @@
       { k: 'household', label: '한부모·부녀자', type: 'select', opts: [['none', '해당 없음'], ['single', '한부모 100만원'], ['woman', '부녀자 50만원']], hint: '부녀자는 종합소득금액 3천만원 이하만 적용' },
       { k: 'marriage', label: '2026년에 혼인신고', type: 'check', hint: '생애 한 번 50만원 세액공제' },
     ] },
-    { id: 'ded', title: '소득공제', sum: (s) => read(s.nps + s.health + s.housing + s.yellow + s.otherDeduction), fields: [
+    { id: 'ded', title: '소득공제', sum: (s) => read(s.nps + s.health + s.housing + s.otherDeduction), fields: [
       w('nps', '국민연금 보험료', '1년간 본인이 낸 금액'),
       w('health', '건강·고용보험료', '급여에서 뗀 금액', { show: isWage }),
       w('housing', '주택자금 공제액', '주택담보대출 이자나 전세대출 상환액 중 공제되는 금액. 요건과 한도는 대출마다 달라요', { show: isWage }),
@@ -62,7 +53,6 @@
       w('cardDebit', '체크카드·현금영수증', '', { show: isWage }),
       w('cardTransit', '전통시장·대중교통', '', { show: isWage }),
       w('cardCulture', '도서·공연·헬스장 등', '총급여 7천만원 이하만 우대', { show: isWage }),
-      w('yellow', '노란우산 납입액', '사업소득금액에 따라 연 200만~600만원 한도', { show: (s) => s.bizRevenue > 0 }),
       w('otherDeduction', '그 밖의 소득공제액', '주택청약 등. 납입액이 아니라 공제되는 금액'),
     ] },
     { id: 'cr', title: '세액공제', sum: (s) => read(s.pensionSaving + s.irp + s.insurance + s.medicalSelf + s.medicalFamily + s.education + s.donation + s.rent), fields: [
@@ -72,31 +62,31 @@
       w('medicalSelf', '본인 등 의료비', '본인, 6세 이하, 65세 이상, 장애인', { show: isWage }),
       w('medicalFamily', '그 외 가족 의료비', '총급여 3% 초과분, 700만원 한도', { show: isWage }),
       w('education', '교육비', '자녀별 한도를 적용한 금액', { show: isWage }),
-      w('donation', '기부금', '사업자는 필요경비에 넣으세요', { show: isWage }),
+      w('donation', '기부금', '', { show: isWage }),
       w('rent', '월세', '무주택, 총급여 8천만원 이하. 1천만원까지 인정', { show: isWage }),
       w('otherCredit', '그 밖의 세액공제액', '고향사랑기부 등. 공제되는 금액을 직접 입력'),
     ] },
     { id: 'pre', title: '중간예납', sum: (s) => read(s.interim), fields: [
-      w('interim', '11월에 낸 중간예납 세액', '사업자가 고지서로 미리 낸 소득세'),
+      w('interim', '11월에 낸 중간예납 세액', '고지서를 받아 미리 낸 소득세. 받은 적 없으면 비워 두세요'),
     ] },
   ];
   const FIELDS = SECTIONS.flatMap((s) => s.fields);
 
   const PRESETS = [
-    ['직장인 + 온라인 판매', { salary: 62e6, wageWithheld: 3131250, bizRevenue: 48e6, bizCost: 36e6, spouse: true, children: 1, nps: 2.8e6, health: 2.7e6, cardCredit: 18e6, cardDebit: 9e6, pensionSaving: 3e6 }],
-    ['프리랜서', { bizRevenue: 38e6, bizMode: 'rate', bizRate: 64.1, bizWithheld: 1.14e6, nps: 1.8e6 }],
     ['직장인 + 외국 본사 주식', { salary: 95e6, wageWithheld: 10651000, stockComp: 40e6, dividendDirect: 1.2e6, foreignTax: 180e3, nps: 3.4e6, health: 4.2e6, cardCredit: 30e6 }],
+    ['직장인 + 강연료', { salary: 62e6, wageWithheld: 3131250, otherRevenue: 10e6, spouse: true, children: 1, nps: 2.8e6, health: 2.7e6, cardCredit: 18e6, cardDebit: 9e6, pensionSaving: 3e6 }],
     ['금융소득 3천만원', { salary: 80e6, wageWithheld: 7.6e6, interest: 12e6, dividendKr: 18e6, nps: 3.4e6, health: 3.6e6 }],
   ];
 
   /* ---------- 상태 ---------- */
-  let state = { ...EMPTY }, sample = 0;
+  let state = { ...EMPTY }, sample = 0, undo = null; // sample: 예시 번호, 직접 고쳤으면 -1
+  const HIDDEN = /^(biz|yellow$|doubleEntry$)/; // 엔진은 지원하지만 화면에 없는 사업소득 값
   const clean = (saved) => { // 저장된 값 중 형식이 맞는 것만
     const out = { ...EMPTY };
-    for (const k in EMPTY) if (saved && typeof saved[k] === typeof EMPTY[k] && (typeof saved[k] !== 'number' || (saved[k] >= 0 && Number.isFinite(saved[k])))) out[k] = saved[k];
+    for (const k in EMPTY) if (!HIDDEN.test(k) && saved && typeof saved[k] === typeof EMPTY[k] && (typeof saved[k] !== 'number' || (saved[k] >= 0 && Number.isFinite(saved[k])))) out[k] = saved[k];
     return out;
   };
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ state, sample })); } catch { /* 저장이 막힌 브라우저 */ } };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ state, sample: PRESETS[sample] ? PRESETS[sample][0] : '' })); } catch { /* 저장이 막힌 브라우저 */ } };
 
   /* ---------- 폼 ---------- */
   const fieldHtml = (f) => {
@@ -104,10 +94,10 @@
     if (f.type === 'check') return `<div class="f check" data-k="${f.k}"><label><input type="checkbox" id="${f.k}"${by}>${f.label}</label>${hint}</div>`;
     if (f.type === 'select') return `<div class="f" data-k="${f.k}"><label for="${f.k}">${f.label}</label><select id="${f.k}"${by}>${f.opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>${hint}</div>`;
     const unit = { won: '원', int: '명', pct: '%' }[f.type];
-    return `<div class="f" data-k="${f.k}"><label for="${f.k}">${f.label}</label><div class="box"><input id="${f.k}" type="text" inputmode="${f.type === 'pct' ? 'decimal' : 'numeric'}" placeholder="0"${by}><u>${unit}</u></div>${f.type === 'won' ? `<p class="read" id="${f.k}-r"></p>` : ''}${hint}${f.fill ? `<button type="button" class="btn" data-fill="${f.k}">${f.fill[0]}</button>` : ''}</div>`;
+    return `<div class="f" data-k="${f.k}"><label for="${f.k}">${f.label}</label><div class="box"><input id="${f.k}" type="text" inputmode="${f.type === 'pct' ? 'decimal' : 'numeric'}" placeholder="0"${by}><u>${unit}</u></div>${f.type === 'won' ? `<p class="read" id="${f.k}-r"></p>` : ''}${hint}</div>`;
   };
   $('form').innerHTML = SECTIONS.map((s) => `<details class="sec" id="sec-${s.id}"${s.open ? ' open' : ''}><summary><h3>${s.title}</h3><span id="s-${s.id}"></span></summary><div class="fields">${s.fields.map(fieldHtml).join('')}</div></details>`).join('');
-  $('presets').insertAdjacentHTML('beforeend', PRESETS.map(([n], i) => `<button type="button" class="btn" data-preset="${i}">${n}</button>`).join('') + '<button type="button" class="btn" id="clear">비우고 직접 입력</button>');
+  $('presets').insertAdjacentHTML('beforeend', PRESETS.map(([n], i) => `<button type="button" class="btn" data-preset="${i}">${n}</button>`).join('') + '<button type="button" class="btn solid" id="clear">초기화</button><button type="button" class="btn" id="undo" hidden>되돌리기</button>');
 
   const show = (f) => {
     const el = $(f.k), v = state[f.k];
@@ -134,15 +124,15 @@
       while (p > 0 && left > 0) if (/\d/.test(el.value[--p])) left--;
       el.setSelectionRange(p, p);
     }
-    sample = -1;
+    sample = -1; undo = null;
     draw();
   });
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.fill) { const f = FIELDS.find((x) => x.k === b.dataset.fill); state[f.k] = f.fill[1](state); sample = -1; show(f); draw(); }
-    if (b.dataset.preset) { sample = +b.dataset.preset; state = { ...EMPTY, ...PRESETS[sample][1] }; fillForm(); draw(); }
-    if (b.id === 'clear') { sample = -1; state = { ...EMPTY }; fillForm(); draw(); }
+    if (b.dataset.preset) { undo = null; sample = +b.dataset.preset; state = { ...EMPTY, ...PRESETS[sample][1] }; fillForm(); draw(); }
+    if (b.id === 'clear') { undo = undo || { state, sample }; sample = -1; state = { ...EMPTY }; fillForm(); draw(); }
+    if (b.id === 'undo' && undo) { ({ state, sample } = undo); undo = null; fillForm(); draw(); $('clear').focus(); }
     if (b.id === 'copy') navigator.clipboard.writeText(report()).then(() => { b.textContent = '복사했어요'; }, () => { b.textContent = '복사가 막혀 있어요'; }).finally(() => setTimeout(() => { b.textContent = '결과 복사'; }, 1800));
   });
 
@@ -152,7 +142,7 @@
 
   const flowRows = (r) => {
     const rows = [], put = (name, n, note, t) => rows.push({ name, n, note, t });
-    [['근로소득금액', r.wage, '근로소득공제 후'], ['사업소득금액', r.biz, '경비 차감 후'], ['금융소득', r.fin, r.grossUp ? '배당가산 포함' : ''], ['연금소득금액', r.pension], ['기타소득금액', r.other]]
+    [['근로소득금액', r.wage, '근로소득공제 후'], ['금융소득', r.fin, r.grossUp ? '배당가산 포함' : ''], ['연금소득금액', r.pension], ['기타소득금액', r.other]]
       .forEach(([n, a, note]) => a > 0 && put(n, a, note));
     put('종합소득금액', r.total, '', 1);
     r.deductions.forEach((d) => put(d.name, -d.amount, d.note));
@@ -172,7 +162,7 @@
   };
 
   const SOURCES = [
-    ['총급여', ['salary']], ['주식보상', ['stockComp']], ['사업', ['bizRevenue', 'bizCost']],
+    ['총급여', ['salary']], ['주식보상', ['stockComp']],
     ['이자·배당', ['interest', 'dividendKr', 'dividendEtc', 'dividendDirect']], ['연금', ['pension']], ['기타소득', ['otherRevenue', 'otherCost']],
   ];
 
@@ -183,8 +173,6 @@
       const gain = r.burden - compute({ ...state, pensionSaving: state.pensionSaving + addSaving, irp: state.irp + room - addSaving }, R).burden;
       out.push([`연금저축·IRP에 ${read(room)} 더 넣으면`, gain]);
     }
-    const y = r.yellowLimit - state.yellow;
-    if (y > 0) out.push([`노란우산에 ${read(y)} 더 넣으면`, r.burden - compute({ ...state, yellow: r.yellowLimit }, R).burden]);
     return out.filter(([, g]) => g >= 1e4);
   }
 
@@ -223,8 +211,6 @@
     else if (r.total) notes.push('근로소득이 없어 표준세액공제 7만원을 적용했어요.');
     if (r.finAll) notes.push(r.finOver ? '금융소득이 2천만원을 넘어 다른 소득과 합쳤고, 전부 14%로 낸 세금과 비교해 큰 쪽을 썼어요.' : r.fin ? '금융소득이 2천만원 이하라 해외계좌로 직접 받은 배당만 14%로 신고해요.' : '금융소득이 2천만원 이하라 이미 뗀 세금으로 끝나고 합산하지 않아요.');
     if (r.otherAmount) notes.push(r.otherIncluded ? '기타소득은 합산해서 신고하는 쪽으로 계산했어요.' : '기타소득금액이 300만원 이하이고 이미 뗀 20%로 끝내는 쪽이 유리해 합산하지 않았어요.');
-    if (r.lossUsed) notes.push(`사업 적자 ${read(r.lossUsed)}을 다른 소득에서 뺐어요.`);
-    if (r.loss) notes.push(`남은 적자 ${read(r.loss)}은 다음 해로 넘길 수 있어요.`);
     if (r.salary && !state.wageWithheld) notes.push('연말정산 결정세액이 비어 있어요. 채우지 않으면 월급에서 낸 세금까지 더 낼 금액으로 나옵니다.');
     if (state.rent && r.salary && !r.credits.some((c) => c.name === '월세')) notes.push('월세는 소득 요건을 넘었거나 표준세액공제가 유리해 빠졌어요.');
     if (state.household === 'woman' && r.total > R.personal.womanIncomeLimit) notes.push('종합소득금액이 3천만원을 넘어 부녀자공제는 빠졌어요.');
@@ -236,7 +222,8 @@
       if (f.type === 'won') $(f.k + '-r').textContent = read(state[f.k]);
     });
     SECTIONS.forEach((s) => { $('s-' + s.id).textContent = s.sum(state); });
-    $('sample').textContent = sample >= 0 ? `지금 숫자는 예시(${PRESETS[sample][0]})예요. 고치면 바로 다시 계산합니다.` : '예시를 불러오면 지금 입력한 숫자가 바뀌어요.';
+    $('sample').textContent = sample >= 0 ? `지금 숫자는 예시(${PRESETS[sample][0]})예요. 고치면 바로 다시 계산합니다.` : undo ? '모두 비웠어요. 잘못 눌렀다면 되돌리기를 누르세요.' : '예시를 불러오면 지금 입력한 숫자가 바뀌어요.';
+    $('undo').hidden = !undo;
     save();
   }
 
@@ -244,12 +231,12 @@
   const start = (hot) => {
     let kept = hot && hot.state ? hot : null;
     if (!kept) try { kept = JSON.parse(localStorage.getItem(KEY)); } catch { /* 저장이 막힌 브라우저 */ }
-    if (kept && kept.state) { state = clean(kept.state); sample = PRESETS[kept.sample] ? kept.sample : -1; }
-    else state = { ...EMPTY, ...PRESETS[0][1] };
+    if (kept && kept.state) { state = clean(kept.state); sample = PRESETS.findIndex(([n]) => n === kept.sample); }
+    if (!kept || !kept.state || sample >= 0 || typeof kept.sample === 'number' && kept.sample >= 0) { sample = Math.max(0, sample); state = { ...EMPTY, ...PRESETS[sample][1] }; }
     fillForm(); draw();
   };
   const hot = window.claude && window.claude.hot;
-  if (hot && hot.snapshot) hot.snapshot(() => ({ state, sample }));
+  if (hot && hot.snapshot) hot.snapshot(() => ({ state, sample: PRESETS[sample] ? PRESETS[sample][0] : '' }));
   if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
 
   const dockWatch = new IntersectionObserver(([e]) => $('dock').classList.toggle('on', !e.isIntersecting));
